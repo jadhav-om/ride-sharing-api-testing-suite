@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "payment_id",
+    "ride_id",
+    "user_id",
+    "amount",
+    "currency",
+    "payment_method",
+    "status",
+    "processed_at"
+  ],
+  "properties": {
+    "payment_id": { "type": "string", "pattern": "^pay_[a-z0-9]+$" },
+    "ride_id": { "type": "string", "pattern": "^ride_[a-z0-9]+$" },
+    "user_id": { "type": "string", "pattern": "^usr_[a-z0-9]+$" },
+    "amount": { "type": "number", "minimum": 0.01 },
+    "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+    "payment_method": { "type": "string", "enum": ["card", "wallet", "upi"] },
+    "status": { "type": "string", "enum": ["success"] },
+    "processed_at": { "type": "string" },
+    "duplicate": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}
+

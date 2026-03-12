@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "ride_id",
+    "user_id",
+    "driver_id",
+    "vehicle_type",
+    "pickup_lat",
+    "pickup_lng",
+    "drop_lat",
+    "drop_lng",
+    "status",
+    "estimated_fare",
+    "requested_at",
+    "updated_at"
+  ],
+  "properties": {
+    "ride_id": { "type": "string", "pattern": "^ride_[a-z0-9]+$" },
+    "user_id": { "type": "string", "pattern": "^usr_[a-z0-9]+$" },
+    "driver_id": { "type": "string", "pattern": "^drv_[0-9]+$" },
+    "vehicle_type": { "type": "string", "enum": ["economy", "premium", "shared"] },
+    "pickup_lat": { "type": "number" },
+    "pickup_lng": { "type": "number" },
+    "drop_lat": { "type": "number" },
+    "drop_lng": { "type": "number" },
+    "status": {
+      "type": "string",
+      "enum": ["requested", "driver_assigned", "in_progress", "completed", "cancelled"]
+    },
+    "estimated_fare": { "type": "number" },
+    "final_fare": { "type": ["number", "null"] },
+    "requested_at": { "type": "string" },
+    "updated_at": { "type": "string" }
+  },
+  "additionalProperties": false
+}
+

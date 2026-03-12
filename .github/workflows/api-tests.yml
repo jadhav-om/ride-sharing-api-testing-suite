@@ -1,0 +1,80 @@
+name: API Tests - Ride Sharing Microservices
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  BASE_URL: ${{ secrets.BASE_URL || 'http://127.0.0.1:5001' }}
+  REQUEST_TIMEOUT: ${{ secrets.REQUEST_TIMEOUT || '10' }}
+  MAX_RESPONSE_TIME_MS: ${{ secrets.MAX_RESPONSE_TIME_MS || '1500' }}
+  RETRY_TOTAL: ${{ secrets.RETRY_TOTAL || '2' }}
+  RETRY_BACKOFF_FACTOR: ${{ secrets.RETRY_BACKOFF_FACTOR || '0.2' }}
+  START_MOCK_SERVER: ${{ secrets.START_MOCK_SERVER || 'true' }}
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Start mock API server
+        if: env.START_MOCK_SERVER == 'true'
+        run: |
+          python -m mock_service.app > reports/mock-server.log 2>&1 &
+
+      - name: Wait for mock API readiness
+        if: env.START_MOCK_SERVER == 'true'
+        run: |
+          python - <<'PY'
+          import os
+          import time
+          import requests
+
+          base_url = os.getenv('BASE_URL', 'http://127.0.0.1:5001')
+          health = f"{base_url}/health"
+          timeout = 30
+          start = time.time()
+          while time.time() - start < timeout:
+              try:
+                  response = requests.get(health, timeout=2)
+                  if response.status_code == 200:
+                      print('Mock API is ready')
+                      break
+              except requests.RequestException:
+                  pass
+              time.sleep(1)
+          else:
+              raise SystemExit(f'Mock API not ready at {health}')
+          PY
+
+      - name: Run API tests
+        run: |
+          pytest -n 2 --html=reports/report.html --self-contained-html
+
+      - name: Upload test report artifacts
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: ride-sharing-api-test-report
+          path: reports/
+          retention-days: 14
+
